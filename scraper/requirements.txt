@@ -1,0 +1,4 @@
+requests==2.31.0
+beautifulsoup4==4.12.3
+duckduckgo_search==6.1.7
+lxml==5.2.2

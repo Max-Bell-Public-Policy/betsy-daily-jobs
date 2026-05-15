@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Betsy's Daily Job Board</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #1a2744;
+      --blue:   #2563eb;
+      --accent: #f59e0b;
+      --light:  #f0f4ff;
+      --border: #dde3f0;
+      --text:   #1e293b;
+      --muted:  #64748b;
+      --green:  #16a34a;
+      --yellow: #d97706;
+      --red:    #dc2626;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f8fafc;
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 2rem 1.5rem 1.5rem;
+      text-align: center;
+    }
+    header h1 {
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    header h1 span { color: var(--accent); }
+    header p.subtitle {
+      margin-top: .4rem;
+      color: #94a3b8;
+      font-size: .9rem;
+    }
+
+    /* ── Criteria pills ── */
+    .criteria {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      justify-content: center;
+      margin-top: 1.2rem;
+    }
+    .pill {
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 999px;
+      padding: .25rem .85rem;
+      font-size: .78rem;
+      color: #e2e8f0;
+    }
+    .pill.no { background: rgba(220,38,38,.15); border-color: rgba(220,38,38,.3); color: #fca5a5; }
+
+    /* ── Meta bar ── */
+    .meta-bar {
+      background: var(--light);
+      border-bottom: 1px solid var(--border);
+      padding: .7rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .5rem;
+    }
+    .meta-bar span { font-size: .82rem; color: var(--muted); }
+    .refresh-btn {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: .35rem .9rem;
+      font-size: .8rem;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .refresh-btn:hover { background: #1d4ed8; }
+
+    /* ── Main layout ── */
+    main {
+      max-width: 860px;
+      margin: 2rem auto;
+      padding: 0 1.25rem 4rem;
+    }
+
+    /* ── Job card ── */
+    .job-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.25rem;
+      transition: box-shadow .2s, transform .15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .job-card:hover {
+      box-shadow: 0 8px 24px rgba(37,99,235,.1);
+      transform: translateY(-2px);
+    }
+    .job-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 4px; height: 100%;
+      background: var(--blue);
+      border-radius: 12px 0 0 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .card-num {
+      background: var(--navy);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: .75rem;
+      border-radius: 6px;
+      padding: .2rem .5rem;
+      flex-shrink: 0;
+      margin-top: .15rem;
+    }
+    .card-title-block { flex: 1; min-width: 0; }
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.35;
+    }
+    .card-org {
+      font-size: .85rem;
+      color: var(--blue);
+      font-weight: 600;
+      margin-top: .2rem;
+    }
+
+    /* ── Meta row ── */
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin-top: .9rem;
+    }
+    .meta-tag {
+      display: flex;
+      align-items: center;
+      gap: .3rem;
+      background: var(--light);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: .25rem .65rem;
+      font-size: .78rem;
+      color: var(--muted);
+    }
+    .meta-tag.urgent {
+      background: #fff7ed;
+      border-color: #fed7aa;
+      color: #c2410c;
+      font-weight: 600;
+    }
+    .meta-tag.salary {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #15803d;
+    }
+
+    /* ── Snippet ── */
+    .card-snippet {
+      margin-top: .85rem;
+      font-size: .85rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* ── Apply button ── */
+    .card-footer {
+      margin-top: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .5rem;
+    }
+    .source-tag {
+      font-size: .75rem;
+      color: #94a3b8;
+    }
+    .apply-btn {
+      display: inline-block;
+      background: var(--navy);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 8px;
+      padding: .45rem 1.1rem;
+      font-size: .85rem;
+      font-weight: 600;
+      transition: background .15s;
+    }
+    .apply-btn:hover { background: var(--blue); }
+
+    /* ── Empty state ── */
+    .empty {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--muted);
+    }
+    .empty h2 { font-size: 1.2rem; margin-bottom: .5rem; }
+
+    /* ── Loading ── */
+    .loading {
+      text-align: center;
+      padding: 3rem;
+      color: var(--muted);
+      font-size: .95rem;
+    }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin: 0 auto 1rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: .78rem;
+      color: #94a3b8;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Betsy's <span>Daily Job Board</span></h1>
+  <p class="subtitle">5 eligible jobs, updated every morning — matched to your profile</p>
+  <div class="criteria">
+    <span class="pill">✅ Provincial Government</span>
+    <span class="pill">✅ Crown Corporations</span>
+    <span class="pill">✅ Provincial Regulators</span>
+    <span class="pill">✅ SROs & Associations</span>
+    <span class="pill no">🚫 No Federal</span>
+    <span class="pill no">🚫 No Quebec</span>
+    <span class="pill no">🚫 No Bilingual Required</span>
+  </div>
+</header>
+
+<div class="meta-bar">
+  <span id="updated-text">Loading...</span>
+  <button class="refresh-btn" onclick="loadJobs()">↻ Refresh</button>
+</div>
+
+<main id="job-list">
+  <div class="loading">
+    <div class="spinner"></div>
+    Loading today's jobs...
+  </div>
+</main>
+
+<footer>
+  Built for Betselot Bekele · Max Bell School of Public Policy, McGill University · Updated daily at 6am ET
+</footer>
+
+<script>
+  function isUrgent(deadline) {
+    if (!deadline || deadline === "Not specified") return false;
+    try {
+      const d = new Date(deadline);
+      const diff = (d - new Date()) / (1000 * 60 * 60 * 24);
+      return diff >= 0 && diff <= 5;
+    } catch { return false; }
+  }
+
+  function renderJob(job, index) {
+    const urgent = isUrgent(job.deadline);
+    const hasSalary = job.salary && job.salary !== "Not disclosed";
+
+    return `
+      <article class="job-card">
+        <div class="card-header">
+          <span class="card-num">#${index + 1}</span>
+          <div class="card-title-block">
+            <div class="card-title">${escHtml(job.title)}</div>
+            <div class="card-org">${escHtml(job.organization)}</div>
+          </div>
+        </div>
+
+        <div class="card-meta">
+          <span class="meta-tag">📍 ${escHtml(job.location)}</span>
+          <span class="meta-tag ${urgent ? 'urgent' : ''}">
+            ${urgent ? '🔴' : '📅'} ${escHtml(job.deadline)}${urgent ? ' — URGENT' : ''}
+          </span>
+          ${hasSalary ? `<span class="meta-tag salary">💰 ${escHtml(job.salary)}</span>` : ''}
+        </div>
+
+        ${job.snippet ? `<p class="card-snippet">${escHtml(job.snippet)}</p>` : ''}
+
+        <div class="card-footer">
+          <span class="source-tag">via ${escHtml(job.source || 'Job Board')}</span>
+          <a class="apply-btn" href="${escHtml(job.url)}" target="_blank" rel="noopener">
+            Apply Now →
+          </a>
+        </div>
+      </article>
+    `;
+  }
+
+  function escHtml(str) {
+    if (!str) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  async function loadJobs() {
+    const list = document.getElementById("job-list");
+    const updatedText = document.getElementById("updated-text");
+    list.innerHTML = '<div class="loading"><div class="spinner"></div>Loading today\'s jobs...</div>';
+
+    try {
+      const res = await fetch(`jobs.json?t=${Date.now()}`);
+      if (!res.ok) throw new Error("Failed to fetch jobs.json");
+      const data = await res.json();
+
+      updatedText.textContent = `Last updated: ${data.updated}`;
+
+      if (!data.jobs || data.jobs.length === 0) {
+        list.innerHTML = `
+          <div class="empty">
+            <h2>No jobs found today</h2>
+            <p>Check back tomorrow — the board updates every morning at 6am ET.</p>
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = data.jobs.map(renderJob).join("");
+    } catch (err) {
+      list.innerHTML = `
+        <div class="empty">
+          <h2>Could not load jobs</h2>
+          <p>${escHtml(err.message)}</p>
+        </div>`;
+    }
+  }
+
+  loadJobs();
+</script>
+</body>
+</html>
